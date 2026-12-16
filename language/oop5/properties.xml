@@ -128,8 +128,9 @@ NULL
    </para>
 
    <para>
-    Typed properties must be initialized before accessing, otherwise an
-    <classname>Error</classname> is thrown.
+    A direct read of an uninitialized typed property throws an
+    <exceptionname>Error</exceptionname>. The short ternary operator
+    (<literal>?:</literal>) also reads the property and throws the same error.
     <example>
      <title>Accessing properties</title>
      <programlisting role="php">
@@ -183,6 +184,47 @@ int(3)
 string(6) "circle"
 
 Fatal error: Uncaught Error: Typed property Shape::$numberOfSides must not be accessed before initialization
+]]>
+     </screen>
+    </example>
+   </para>
+
+   <para>
+    For an accessible typed property without hooks or magic access,
+    <function>isset</function> returns &false; while the property is
+    uninitialized. In this case, the
+    <link linkend="language.operators.comparison.coalesce">null coalescing operator</link>
+    (<literal>??</literal>) uses the same check and returns the fallback value.
+    The null coalescing assignment operator (<literal>??=</literal>) can
+    initialize a writable typed property with a compatible value. It keeps
+    an existing non-null value.
+    <example>
+     <title>Null coalescing on an uninitialized typed property</title>
+     <programlisting role="php">
+<![CDATA[
+<?php
+
+class Counter
+{
+    public int $value;
+}
+
+$counter = new Counter();
+var_dump($counter->value ?? 0);
+var_dump(isset($counter->value));
+
+$counter->value ??= 0;
+$counter->value ??= 1;
+var_dump($counter->value);
+?>
+]]>
+     </programlisting>
+     &example.outputs;
+     <screen>
+<![CDATA[
+int(0)
+bool(false)
+int(0)
 ]]>
      </screen>
     </example>
